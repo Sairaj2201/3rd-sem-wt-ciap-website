@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star Theatre - Premium Cinema Experience</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- React and ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10,10,10,0.95) 0%, rgba(20,20,30,0.9) 100%);
+            z-index: -1;
+        }
+
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(255, 215, 0, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(220, 20, 60, 0.05) 0%, transparent 50%);
+            z-index: -1;
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        header {
+            background: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.7) 100%);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 2px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            font-weight: 800;
+            letter-spacing: 3px;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .nav-link {
+            color: #fff !important;
+            font-weight: 600;
+            padding: 0.5rem 1.5rem !important;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 215, 0, 0.2) !important;
+            color: #FFD700 !important;
+            transform: translateY(-2px);
+        }
+
+        section {
+            display: none;
+            min-height: calc(100vh - 140px);
+            padding: 2rem;
+            animation: fadeInUp 0.6s ease;
+            overflow-y: auto;
+        }
+
+        section.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #shows.active,
+        #snacks.active,
+        #contact.active,
+        #booking.active,
+        #about.active,
+        #receipt.active,
+        #movies.active {
+            justify-content: flex-start;
+            padding-top: 3rem;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero {
+            text-align: center;
+            width: 100%;
+        }
+
+        .hero h2 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #DC143C 0%, #FFD700 50%, #FFA500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            color: #ddd;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+            background: rgba(0,0,0,0.6);
+            padding: 1rem 2rem;
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+        }
+
+        .slideshow-container {
+            position: relative;
+            max-width: 900px;
+            margin: 2rem auto;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 15px 60px rgba(255, 215, 0, 0.4);
+        }
+
+        .slide {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active-slide {
+            display: block;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 450px;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+
+        .slide-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            padding: 2rem;
+            color: #fff;
+        }
+
+        .slide-info h3 {
+            font-size: 2rem;
+            color: #FFD700;
+            margin-bottom: 0.5rem;
+        }
+
+        .slide-info p {
+            font-size: 1.1rem;
+            color: #ddd;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Enhanced About Section */
+        .about-content {
+            max-width: 1000px;
+            padding: 3rem;
+            background: rgba(20, 20, 30, 0.85);
+            border-radius: 25px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.6);
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about-content::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,215,0,0.1) 0%, transparent 70%);
+            z-index: -1;
+        }
+
+        .about-content h2 {
+            font-size: 3rem;
+            color: #FFD700;
+            margin-bottom: 2rem;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+            position: relative;
+            padding-bottom: 1rem;
+        }
+
+        .about-content h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #FFD700, transparent);
+        }
+
+        .about-content p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #ddd;
+            text-align: justify;
+            margin-bottom: 1.5rem;
+        }
+
+        .about-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .feature {
+            text-align: center;
+            padding: 1.5rem;
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .feature:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.2);
+            border-color: #FFD700;
+        }
+
+        .feature i {
+            font-size: 2.5rem;
+            color: #FFD700;
+            margin-bottom: 1rem;
+        }
+
+        .feature h4 {
+            color: #FFD700;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature p {
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 0;
+        }
+
+        #shows {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        #shows h2 {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #FFD700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .show {
+            background: linear-gradient(145deg, rgba(30, 30, 40, 0.9), rgba(20, 20, 30, 0.9));
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.7);
+            transition: all 0.4s ease;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            position: relative;
+            height: 100%;
+        }
+
+        .show::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .show:hover::before {
+            left: 100%;
+        }
+
+        .show:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(255, 215, 0, 0.4);
+            border-color: #FFD700;
+        }
+
+        .show-poster {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+        }
+
+        .show-info {
+            padding: 1.5rem;
+        }
+
+        .show h4 {
+            font-size: 1.5rem;
+            color: #FFD700;
+            margin-bottom: 0.5rem;
+        }
+
+        .show .price {
+            font-size: 1.3rem;
+            color: #FFA500;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .show p {
+            color: #bbb;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        .book-button {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #000;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .book-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(255, 215, 0, 0.6);
+            background: linear-gradient(135deg, #FFA500 0%, #FFD700 100%);
+        }
+
+        /* Enhanced Contact Section */
+        .contact-form {
+            max-width: 700px;
+            background: rgba(20, 20, 30, 0.9);
+            padding: 3rem;
+            border-radius: 25px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+            margin: 0 auto;
+        }
+
+        .contact-form h2, .booking-form h2 {
+            font-size: 2.5rem;
+            color: #FFD700;
+            margin-bottom: 2rem;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .booking-form #selected-show {
+            font-size: 1.2rem;
+            color: #FFA500;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        form label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #FFD700;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        form input, form textarea, form select {
+            width: 100%;
+            padding: 0.8rem;
+            margin-bottom: 1.5rem;
+            background: rgba(0,0,0,0.5);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        form input:focus, form textarea:focus, form select:focus {
+            outline: none;
+            border-color: #FFD700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+            background: rgba(0,0,0,0.7);
+        }
+
+        form button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #000;
+            font-weight: 700;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        form button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(255, 215, 0, 0.6);
+        }
+
+        .seat-selection {
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .screen {
+            background: #fff;
+            height: 10px;
+            width: 80%;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            box-shadow: 0 3px 10px rgba(255,255,255,0.5);
+        }
+
+        .screen-label {
+            text-align: center;
+            color: #FFD700;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .seats-container {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 8px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .seat {
+            width: 30px;
+            height: 30px;
+            background: #444;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #666;
+        }
+
+        .seat:hover:not(.occupied) {
+            background: #FFD700;
+            transform: scale(1.1);
+        }
+
+        .seat.selected {
+            background: #4CAF50;
+            border-color: #4CAF50;
+        }
+
+        .seat.occupied {
+            background: #f44336;
+            cursor: not-allowed;
+            border-color: #f44336;
+        }
+
+        .seat-legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+            font-size: 0.85rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .snacks-section {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .snacks-section h2 {
+            font-size: 2.5rem;
+            color: #FFD700;
+            margin-bottom: 2rem;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .snack-item {
+            background: rgba(30, 30, 40, 0.9);
+            padding: 1.5rem;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            transition: all 0.3s ease;
+            text-align: center;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .snack-item:hover {
+            border-color: #FFD700;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        }
+
+        .snack-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .snack-item h4 {
+            color: #FFD700;
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        .snack-item .price {
+            color: #FFA500;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .quantity-control {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .quantity-control button {
+            width: 35px;
+            height: 35px;
+            background: #FFD700;
+            border: none;
+            border-radius: 5px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.3rem;
+            transition: all 0.2s ease;
+        }
+
+        .quantity-control button:hover {
+            background: #FFA500;
+            transform: scale(1.1);
+        }
+
+        .quantity-control input {
+            width: 60px;
+            text-align: center;
+            padding: 0.5rem;
+            margin: 0;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 5px;
+            color: #fff;
+        }
+
+        .checkout-btn-container {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .receipt {
+            background: rgba(255, 255, 255, 0.95);
+            color: #000;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+        }
+
+        .receipt h2 {
+            text-align: center;
+            color: #FFD700;
+            margin-bottom: 1.5rem;
+            border-bottom: 3px solid #FFD700;
+            padding-bottom: 0.5rem;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .receipt-total {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 3px solid #000;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        footer {
+            background: rgba(0,0,0,0.9);
+            padding: 1.5rem;
+            text-align: center;
+            color: #888;
+            border-top: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .chart-container {
+            background: rgba(20, 20, 30, 0.8);
+            padding: 2rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+            margin: 0 auto;
+            max-width: 900px;
+        }
+
+        .chart-container h2 {
+            font-size: 2.5rem;
+            color: #FFD700;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .movie-card {
+            transition: transform 0.3s;
+            height: 100%;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .movie-poster {
+            height: 350px;
+            object-fit: cover;
+        }
+
+        @media (max-width: 1200px) {
+            .show-list {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .show-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                gap: 1.5rem;
+            }
+
+            .show-list {
+                grid-template-columns: 1fr;
+            }
+
+            .seats-container {
+                grid-template-columns: repeat(8, 1fr);
+                gap: 6px;
+            }
+            
+            .seat {
+                width: 25px;
+                height: 25px;
+            }
+
+            .hero h2 {
+                font-size: 2.5rem;
+            }
+
+            .snacks-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .about-content {
+                padding: 2rem;
+            }
+
+            .contact-form {
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-overlay"></div>
+    <div class="bg-pattern"></div>
+
+    <header>
+        <div class="header-content">
+            <h1>⭐ STAR THEATRE ⭐</h1>
+            <nav>
+                <ul class="nav justify-content-center">
+                    <li class="nav-item"><a class="nav-link" onclick="showSection('home')">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="showSection('about')">About Us</a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="showSection('shows')">Shows</a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="showSection('movies')">Movies</a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="showSection('snacks')">Snacks</a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="showSection('contact')">Contact Us</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+        <section id="home" class="hero active">
+        <h2>Welcome to Star Theatre</h2>
+        <p>Experience the magic of live performances and cinematic excellence in our state-of-the-art venue. Where stories come alive and memories are made.</p>
+        
+        <div class="slideshow-container">
+            <div class="slide active-slide">
+                <img src="https://www.hindustantimes.com/ht-img/img/2025/05/05/1600x900/aamir_khan_sitare_zameen_par_1746427717574_1746427734843.jpg" alt="Sitaare Jameen par">
+                <div class="slide-info">
+                    <h3>Sitaare jameen par</h3>
+                    <p>Sequel of taarein jameen par  - sep 2025</p>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="https://wallpapercave.com/wp/wp11843891.jpg" alt="Ved">
+                <div class="slide-info">
+                    <h3>Ved </h3>
+                    <p>A very beautiful love story - December 30, 2024</p>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="https://i.ytimg.com/vi/KVDV9ocP45M/maxresdefault.jpg" alt="Kalki">
+                <div class="slide-info">
+                    <h3>Kalki</h3>
+                    <p>Most awaited movie of 2025 - june 27, 2024</p>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="https://gugimages.s3.us-east-2.amazonaws.com/wp-content/uploads/2014/11/23074458/Interstellar-IMAX-Poster-Wallpaper.jpg" alt="Interstellar">
+                <div class="slide-info">
+                    <h3>Interstellar</h3>
+                    <p>Top grossing sci-fi movies  - May 5, 2024</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="about-content">
+            <h2>About Star Theatre</h2>
+            <p>Welcome to Star Theatre, your premier destination for an unforgettable movie experience. We are passionate about bringing the latest blockbusters, timeless classics, and independent films to the big screen. With state-of-the-art sound and projection technology, comfortable seating, and a welcoming atmosphere, we strive to create the perfect environment for film lovers of all kinds.</p>
+            
+            <p>Whether you're here for a solo screening, a family outing, or a special event, we are dedicated to making every visit memorable. Our commitment to excellence extends beyond the screen, with exceptional customer service and amenities that elevate your entire experience.</p>
+            
+            <div class="about-features">
+                <div class="feature">
+                    <i class="fas fa-film"></i>
+                    <h4>Latest Movies</h4>
+                    <p>First-run films and exclusive premieres</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-couch"></i>
+                    <h4>Luxury Seating</h4>
+                    <p>Plush recliners with extra legroom</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-volume-up"></i>
+                    <h4>Immersive Sound</h4>
+                    <p>Dolby Atmos and IMAX experiences</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="shows">
+        <div class="container">
+            <h2>Upcoming Shows</h2>
+            <div class="row" id="shows-container">
+                <!-- Shows will be populated by React -->
+            </div>
+        </div>
+    </section>
+
+    <section id="movies">
+        <div class="container">
+            <h2 class="text-center mb-4" style="color: #FFD700;">Top Grossing Movies</h2>
+            
+            <div class="chart-container mb-5">
+                <canvas id="moviesChart"></canvas>
+            </div>
+            
+            <h3 class="text-center mb-4" style="color: #FFD700;">Now Playing</h3>
+            <div class="row" id="movies-container">
+                <!-- Movies will be populated by React -->
+            </div>
+        </div>
+    </section>
+
+    <section id="snacks">
+        <div class="snacks-section">
+            <h2>Our Snacks Menu</h2>
+            <div class="row" id="snacks-container">
+                <!-- Snacks will be populated by React -->
+            </div>
+            <div class="checkout-btn-container">
+                 <a href="#" class="book-button" id="proceedToBookingBtn">Add Snacks & Select Show</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="contact-form">
+            <h2>Contact Us</h2>
+            <form id="contactForm">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="contact-name" class="form-label">Name</label>
+                            <input type="text" class="form-control" id="contact-name" name="name" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="contact-email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="contact-email" name="email" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="contact-subject" class="form-label">Subject</label>
+                    <input type="text" class="form-control" id="contact-subject" name="subject" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="contact-message" class="form-label">Message</label>
+                    <textarea class="form-control" id="contact-message" name="message" rows="5" required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-warning w-100">Send Message</button>
+            </form>
+        </div>
+    </section>
+    
+    <section id="booking">
+        <div class="booking-form">
+            <h2>Book Your Tickets</h2>
+            <div id="selected-show"></div>
+            <form id="bookingForm">
+                <input type="hidden" id="show-name" name="showName">
+                <input type="hidden" id="show-date" name="showDate">
+                <input type="hidden" id="ticket-price" name="ticketPrice">
+
+                <div class="mb-3">
+                    <label for="customer-name" class="form-label">Name</label>
+                    <input type="text" class="form-control" id="customer-name" name="customerName" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="customer-email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="customer-email" name="customerEmail" required>
+                </div>
+
+                <div class="seat-selection">
+                    <div class="screen-label">SCREEN THIS WAY</div>
+                    <div class="screen"></div>
+                    <div class="seats-container" id="seats-container">
+                        <!-- Seats will be generated by JavaScript -->
+                    </div>
+                    <div class="seat-legend">
+                        <div class="legend-item"><div class="legend-box" style="background: #444;"></div> Available</div>
+                        <div class="legend-item"><div class="legend-box" style="background: #4CAF50;"></div> Selected</div>
+                        <div class="legend-item"><div class="legend-box" style="background: #f44336;"></div> Occupied</div>
+                    </div>
+                </div>
+
+                <div id="booking-summary" class="text-center my-3" style="font-size: 1.1rem;">
+                    <p>Selected Seats: <strong id="selected-seats-display" style="color:#FFA500;">None</strong></p>
+                    <p>Total Ticket Cost: <strong style="color:#FFA500;">₹<span id="total-cost-display">0</span></strong></p>
+                </div>
+
+                <button type="submit" class="btn btn-warning w-100">Confirm Booking</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="receipt">
+        <div class="receipt">
+            <h2 style="color: #000; border-bottom: 3px solid #000;">Booking Confirmation</h2>
+            <div id="receipt-details">
+                <!-- Receipt details will be generated by JavaScript -->
+            </div>
+            <div class="receipt-total">
+                <span>TOTAL PAID</span>
+                <span id="receipt-total-amount">₹0</span>
+            </div>
+        </div>
+    </section>
+
+    <footer class="text-center py-3">
+        <p>&copy; 2025 Star Theatre. All Rights Reserved.</p>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script type="text/babel">
+        // --- Global State ---
+        let bookingState = {
+            showName: '',
+            showDate: '',
+            ticketPrice: 0,
+            selectedSeats: [],
+            snacks: {}
+        };
+
+        // --- Section Navigation ---
+        function showSection(sectionId) {
+            document.querySelectorAll('section').forEach(section => {
+                section.classList.remove('active');
+            });
+            const activeSection = document.getElementById(sectionId);
+            if (activeSection) {
+                activeSection.classList.add('active');
+            }
+            window.scrollTo(0, 0); // Scroll to top on section change
+        }
+
+        // --- Home Page Slideshow ---
+        let slideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        
+        function showSlides() {
+            if (slides.length === 0) return;
+            slides.forEach(slide => slide.classList.remove('active-slide'));
+            slideIndex++;
+            if (slideIndex > slides.length) { slideIndex = 1 }
+            slides[slideIndex - 1].classList.add('active-slide');
+            setTimeout(showSlides, 4000); // Change image every 4 seconds
+        }
+
+        // --- Booking Form Logic ---
+        function openBookingForm(showName, showDate, ticketPrice) {
+            bookingState.showName = showName;
+            bookingState.showDate = showDate;
+            bookingState.ticketPrice = ticketPrice;
+            bookingState.selectedSeats = []; // Clear previous seat selection
+            
+            document.getElementById('selected-show').innerHTML = `You are booking for: <strong>${showName}</strong> on ${showDate}`;
+            document.getElementById('show-name').value = showName;
+            document.getElementById('show-date').value = showDate;
+            document.getElementById('ticket-price').value = ticketPrice;
+            
+            generateSeats();
+            updateBookingSummary();
+            showSection('booking');
+        }
+
+        // --- Seat Selection Logic ---
+        const seatsContainer = document.getElementById('seats-container');
+        const TOTAL_SEATS = 80;
+
+        function generateSeats() {
+            seatsContainer.innerHTML = '';
+            const occupiedSeats = new Set();
+            while (occupiedSeats.size < 15) {
+                occupiedSeats.add(Math.floor(Math.random() * TOTAL_SEATS));
+            }
+
+            for (let i = 0; i < TOTAL_SEATS; i++) {
+                const seat = document.createElement('div');
+                seat.classList.add('seat');
+                if (occupiedSeats.has(i)) {
+                    seat.classList.add('occupied');
+                } else {
+                    seat.dataset.seatIndex = i;
+                    seat.addEventListener('click', toggleSeatSelection);
+                }
+                seatsContainer.appendChild(seat);
+            }
+        }
+
+        function toggleSeatSelection(event) {
+            const seat = event.target;
+            if (seat.classList.contains('occupied')) return;
+            
+            seat.classList.toggle('selected');
+            const seatIndex = seat.dataset.seatIndex;
+            
+            if (seat.classList.contains('selected')) {
+                bookingState.selectedSeats.push(seatIndex);
+            } else {
+                bookingState.selectedSeats = bookingState.selectedSeats.filter(s => s !== seatIndex);
+            }
+            updateBookingSummary();
+        }
+
+        function updateBookingSummary() {
+            const selectedSeatsDisplay = document.getElementById('selected-seats-display');
+            const totalCostDisplay = document.getElementById('total-cost-display');
+
+            selectedSeatsDisplay.textContent = bookingState.selectedSeats.length > 0 ? bookingState.selectedSeats.length : 'None';
+            const ticketCost = bookingState.selectedSeats.length * bookingState.ticketPrice;
+            totalCostDisplay.textContent = ticketCost;
+        }
+
+        // --- Snacks Logic ---
+        function setupSnackControls() {
+            document.querySelectorAll('.quantity-control').forEach(control => {
+                const minusBtn = control.querySelector('.minus-btn');
+                const plusBtn = control.querySelector('.plus-btn');
+                const input = control.querySelector('input');
+                const snackItem = control.closest('.snack-item');
+                const snackName = snackItem.dataset.name;
+                const snackPrice = parseInt(snackItem.dataset.price);
+
+                minusBtn.addEventListener('click', () => {
+                    let value = parseInt(input.value);
+                    if (value > 0) {
+                        value--;
+                        input.value = value;
+                        updateSnacksState(snackName, value, snackPrice);
+                    }
+                });
+
+                plusBtn.addEventListener('click', () => {
+                    let value = parseInt(input.value);
+                    value++;
+                    input.value = value;
+                    updateSnacksState(snackName, value, snackPrice);
+                });
+            });
+        }
+
+        function updateSnacksState(name, quantity, price) {
+            if (quantity > 0) {
+                bookingState.snacks[name] = { quantity, price };
+            } else {
+                delete bookingState.snacks[name];
+            }
+        }
+        
+        document.getElementById('proceedToBookingBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            if (Object.keys(bookingState.snacks).length > 0) {
+                 alert('Snacks added! Now, please select a show to continue.');
+            } else {
+                alert('You haven\'t selected any snacks. Please select a show from the "Shows" page to book tickets.');
+            }
+            showSection('shows');
+        });
+
+        // --- Form Submission and Receipt Generation ---
+        document.getElementById('bookingForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('customer-name').value;
+            const email = document.getElementById('customer-email').value;
+
+            if (!name || !email) {
+                alert('Please enter your name and email.');
+                return;
+            }
+
+            if (bookingState.selectedSeats.length === 0) {
+                alert('Please select at least one seat.');
+                return;
+            }
+
+            generateReceipt(name, email);
+            showSection('receipt');
+            
+            this.reset();
+            resetBookingState();
+        });
+        
+        document.getElementById('contactForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            alert('Thank you for your message! We will get back to you shortly.');
+            this.reset();
+            showSection('home');
+        });
+        
+        function generateReceipt(name, email) {
+            const receiptDetails = document.getElementById('receipt-details');
+            const receiptTotalAmount = document.getElementById('receipt-total-amount');
+            receiptDetails.innerHTML = ''; 
+
+            let totalTicketCost = bookingState.selectedSeats.length * bookingState.ticketPrice;
+            let totalSnacksCost = 0;
+            let snacksHTML = '';
+
+            for (const [snackName, details] of Object.entries(bookingState.snacks)) {
+                const snackCost = details.quantity * details.price;
+                totalSnacksCost += snackCost;
+                snacksHTML += `
+                    <div class="receipt-item">
+                        <span>${snackName} (x${details.quantity})</span>
+                        <span>₹${snackCost}</span>
+                    </div>
+                `;
+            }
+
+            const grandTotal = totalTicketCost + totalSnacksCost;
+
+            receiptDetails.innerHTML = `
+                <div class="receipt-item">
+                    <span>Customer Name:</span>
+                    <span>${name}</span>
+                </div>
+                <div class="receipt-item">
+                    <span>Email:</span>
+                    <span>${email}</span>
+                </div>
+                <div class="receipt-item">
+                    <span>Show:</span>
+                    <span>${bookingState.showName}</span>
+                </div>
+                <div class="receipt-item">
+                    <span>Date:</span>
+                    <span>${bookingState.showDate}</span>
+                </div>
+                <div class="receipt-item">
+                    <span>Seats:</span>
+                    <span>${bookingState.selectedSeats.length} seats</span>
+                </div>
+                <div class="receipt-item">
+                    <span>Tickets:</span>
+                    <span>₹${totalTicketCost}</span>
+                </div>
+                ${snacksHTML}
+            `;
+            receiptTotalAmount.textContent = `₹${grandTotal}`;
+        }
+
+        function resetBookingState() {
+            bookingState = {
+                showName: '',
+                showDate: '',
+                ticketPrice: 0,
+                selectedSeats: [],
+                snacks: {}
+            };
+            document.querySelectorAll('.snack-item input').forEach(input => input.value = '0');
+        }
+
+        // --- React Components ---
+        const { useState, useEffect } = React;
+
+        // Shows Component
+        function ShowsList() {
+            const [shows, setShows] = useState([]);
+            
+            useEffect(() => {
+                // Mock API call - in a real app, this would be a fetch to an actual API
+                const mockShows = [
+                    {
+                        id: 1,
+                        title: "Sitaare Jameen Par",
+                        date: "September 15, 2025",
+                        price: 350,
+                        description: "Sequel to the beloved Taare Zameen Par, this film continues the story of Ishaan and his journey.",
+                        image: "https://www.hindustantimes.com/ht-img/img/2025/05/05/1600x900/aamir_khan_sitare_zameen_par_1746427717574_1746427734843.jpg"
+                    },
+                    {
+                        id: 2,
+                        title: "Ved",
+                        date: "December 30, 2024",
+                        price: 300,
+                        description: "A beautiful love story that explores the complexities of relationships and destiny.",
+                        image: "https://wallpapercave.com/wp/wp11843891.jpg"
+                    },
+                    {
+                        id: 3,
+                        title: "Kalki",
+                        date: "June 27, 2024",
+                        price: 400,
+                        description: "The most awaited movie of 2025, featuring an ensemble cast and epic storytelling.",
+                        image: "https://i.ytimg.com/vi/KVDV9ocP45M/maxresdefault.jpg"
+                    },
+                    {
+                        id: 4,
+                        title: "Interstellar",
+                        date: "May 5, 2024",
+                        price: 250,
+                        description: "Christopher Nolan's masterpiece about space exploration and human survival.",
+                        image: "https://gugimages.s3.us-east-2.amazonaws.com/wp-content/uploads/2014/11/23074458/Interstellar-IMAX-Poster-Wallpaper.jpg"
+                    },
+                    {
+                        id: 5,
+                        title: "Napoleon",
+                        date: "March 15, 2024",
+                        price: 350,
+                        description: "First Emporer of the french .",
+                        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQlERvBdOv4q3XdpjyQ5w0VeWRDjw3EsUbWvA&s"
+                    },
+                    {
+                        id: 6,
+                        title: "The Batman",
+                        date: "April 10, 2024",
+                        price: 300,
+                        description: "A darker, grittier take on the caped crusader as he uncovers corruption in Gotham City.",
+                        image: "https://m.media-amazon.com/images/M/MV5BMDdmMTBiNTYtMDIzNi00NGVlLWIzMDYtZTk3MTQ3NGQxZGEwXkEyXkFqcGdeQXVyMzMwOTU5MDk@._V1_.jpg"
+                    }
+                ];
+                
+                setShows(mockShows);
+            }, []);
+            
+            return (
+                <div className="row">
+                    {shows.map(show => (
+                        <div key={show.id} className="col-md-4 mb-4">
+                            <div className="show h-100">
+                                <img src={show.image} alt={show.title} className="show-poster" />
+                                <div className="show-info">
+                                    <h4>{show.title}</h4>
+                                    <p className="price">₹{show.price}</p>
+                                    <p>{show.description}</p>
+                                    <p><strong>Date:</strong> {show.date}</p>
+                                    <button 
+                                        className="book-button w-100"
+                                        onClick={() => openBookingForm(show.title, show.date, show.price)}
+                                    >
+                                        Book Now
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        // Movies Component
+        function MoviesList() {
+            const [movies, setMovies] = useState([]);
+            
+            useEffect(() => {
+                // Mock API call - in a real app, this would be a fetch to an actual API
+                const mockMovies = [
+                    {
+                        id: 1,
+                        title: "Avatar: The Way of Water",
+                        revenue: 2.32,
+                        description: "Jake Sully lives with his newfound family formed on the planet of Pandora.",
+                        image: "https://static.wikia.nocookie.net/jamescameronsavatar/images/c/c7/Avatar_The_Way_of_Water_Dolby_Poster.png/revision/latest/scale-to-width/360?cb=20221123044150"
+                    },
+                    {
+                        id: 2,
+                        title: "Avengers: Endgame",
+                        revenue: 2.79,
+                        description: "The Avengers take a final stand against Thanos in this epic conclusion to the Infinity Saga.",
+                        image: "https://i.etsystatic.com/37166133/r/il/60f034/4087791906/il_570xN.4087791906_jcbj.jpg"
+                    },
+                    {
+                        id: 3,
+                        title: "Titanic",
+                        revenue: 2.19,
+                        description: "A seventeen-year-old aristocrat falls in love with a kind but poor artist aboard the luxurious, ill-fated R.M.S. Titanic.",
+                        image: "https://c8.alamy.com/comp/F762XE/film-movie-poster-of-titanic-F762XE.jpg"
+                    },
+                    {
+                        id: 4,
+                        title: "Star Wars: The Force Awakens",
+                        revenue: 2.07,
+                        description: "Three decades after the Empire's defeat, a new threat arises in the militant First Order.",
+                        image: "https://lumiere-a.akamaihd.net/v1/images/image_24641330.jpeg"
+                    },
+                    {
+                        id: 5,
+                        title: "Avengers: Infinity War",
+                        revenue: 2.05,
+                        description: "The Avengers and their allies must be willing to sacrifice all in an attempt to defeat the powerful Thanos.",
+                        image: "https://m.media-amazon.com/images/M/MV5BMjMxNjY2MDU1OV5BMl5BanBnXkFtZTgwNzY1MTUwNTM@._V1_.jpg"
+                    },
+                    {
+                        id: 6,
+                        title: "Spider-Man: No Way Home",
+                        revenue: 1.92,
+                        description: "With Spider-Man's identity now revealed, Peter asks Doctor Strange for help.",
+                        image: "https://images.unsplash.com/photo-1635805737707-575885ab0820?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=687&q=80"
+                    }
+                ];
+                
+                setMovies(mockMovies);
+                
+                // Create chart
+                const ctx = document.getElementById('moviesChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: mockMovies.map(movie => movie.title),
+                        datasets: [{
+                            label: 'Revenue (in billions USD)',
+                            data: mockMovies.map(movie => movie.revenue),
+                            backgroundColor: [
+                                'rgba(255, 215, 0, 0.7)',
+                                'rgba(220, 20, 60, 0.7)',
+                                'rgba(30, 144, 255, 0.7)',
+                                'rgba(50, 205, 50, 0.7)',
+                                'rgba(138, 43, 226, 0.7)',
+                                'rgba(255, 165, 0, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(255, 215, 0, 1)',
+                                'rgba(220, 20, 60, 1)',
+                                'rgba(30, 144, 255, 1)',
+                                'rgba(50, 205, 50, 1)',
+                                'rgba(138, 43, 226, 1)',
+                                'rgba(255, 165, 0, 1)'
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#fff',
+                                    font: {
+                                        size: 14
+                                    }
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Top Grossing Movies of All Time',
+                                color: '#FFD700',
+                                font: {
+                                    size: 18,
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: '#fff'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#fff',
+                                    maxRotation: 45
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }, []);
+            
+            return (
+                <div className="row">
+                    {movies.map(movie => (
+                        <div key={movie.id} className="col-md-4 mb-4">
+                            <div className="card movie-card h-100 bg-dark text-white">
+                                <img src={movie.image} className="card-img-top movie-poster" alt={movie.title} />
+                                <div className="card-body">
+                                    <h5 className="card-title" style={{color: '#FFD700'}}>{movie.title}</h5>
+                                    <p className="card-text">{movie.description}</p>
+                                    <p className="card-text"><strong>Revenue:</strong> ${movie.revenue}B</p>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        // Snacks Component
+        function SnacksList() {
+            const [snacks, setSnacks] = useState([]);
+            
+            useEffect(() => {
+                // Mock API call - in a real app, this would be a fetch to an actual API
+                const mockSnacks = [
+                    {
+                        id: 1,
+                        name: "Popcorn (Large)",
+                        price: 180,
+                        description: "Freshly popped, buttery popcorn in a large bucket.",
+                        image: "https://www.baltana.com/files/wallpapers-17/Popcorn-Desktop-Wallpaper-44056.jpg"
+                    },
+                    {
+                        id: 2,
+                        name: "Nachos with Cheese",
+                        price: 220,
+                        description: "Crispy tortilla chips topped with melted cheese sauce.",
+                        image: "https://cheesehouse.b-cdn.net/wp-content/uploads/2023/05/loaded-nachos.webp"
+                    },
+                    {
+                        id: 3,
+                        name: "Soft Drink",
+                        price: 120,
+                        description: "Refreshing carbonated beverage of your choice.",
+                        image: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c29mdCUyMGRyaW5rfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60"
+                    },
+                    {
+                        id: 4,
+                        name: "Hot Dog",
+                        price: 150,
+                        description: "Juicy sausage in a soft bun with your choice of toppings.",
+                        image: "https://images.unsplash.com/photo-1619740455993-9e612b1af08a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aG90ZG9nfGVufDB8fDB8fHww&auto=format&fit=crop&w=500&q=60"
+                    },
+                    {
+                        id: 5,
+                        name: "Candy Box",
+                        price: 100,
+                        description: "Assorted candies and chocolates in a convenient box.",
+                        image: "https://media.istockphoto.com/id/186822131/photo/box-of-chocolates.jpg?s=612x612&w=0&k=20&c=vnkXl2wSSHxFTGcqgolGwNnyak2uAMSmXzU-e4HTR7s="
+                    },
+                    {
+                        id: 6,
+                        name: "Ice Cream",
+                        price: 160,
+                        description: "Creamy ice cream in a cup or cone with various flavors.",
+                        image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aWNlJTIwY3JlYW18ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&w=500&q=60"
+                    }
+                    
+                ];
+                
+                setSnacks(mockSnacks);
+                
+                // Set up snack controls after rendering
+                setTimeout(setupSnackControls, 100);
+            }, []);
+            
+            return (
+                <div className="row">
+                    {snacks.map(snack => (
+                        <div key={snack.id} className="col-lg-3 col-md-4 col-sm-6 mb-4">
+                            <div className="snack-item h-100" data-name={snack.name} data-price={snack.price}>
+                                <img src={snack.image} alt={snack.name} />
+                                <h4>{snack.name}</h4>
+                                <p className="price">₹{snack.price}</p>
+                                <p>{snack.description}</p>
+                                <div className="quantity-control">
+                                    <button className="minus-btn">-</button>
+                                    <input type="number" min="0" max="10" value="0" readOnly />
+                                    <button className="plus-btn">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            );
+        }
+
+        // Render React Components
+        ReactDOM.render(<ShowsList />, document.getElementById('shows-container'));
+        ReactDOM.render(<MoviesList />, document.getElementById('movies-container'));
+        ReactDOM.render(<SnacksList />, document.getElementById('snacks-container'));
+
+        // Initialize the page
+        window.onload = function() {
+            showSlides();
+            generateSeats();
+        };
+    </script>
+</body>
+</html>
